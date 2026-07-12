@@ -1,0 +1,332 @@
+---
+title: "Assignment 4: Capital Bikeshare"
+author: "Amish Desetty"
+date: "`r Sys.Date()`"
+documentclass: article
+geometry: margin=1in
+fontsize: 11pt
+output:
+  pdf_document:
+    toc: false
+    df_print: kable
+    fig_caption: false
+    number_sections: false
+    dev: pdf
+    highlight: tango
+  html_document:
+    theme: default
+    self_contained: true
+    toc: false
+    df_print: kable
+    fig_caption: false
+    number_sections: false
+    smart: true
+    dev: svg
+---
+
+```{r setup, include = FALSE, echo=FALSE}
+# DO NOT ALTER THIS CHUNK
+knitr::opts_chunk$set(
+	eval = TRUE,
+	echo = TRUE,
+	fig.align = "center",
+	fig.asp = 0.618,
+	fig.width = 5,
+	cache = FALSE,
+	dpi = 120
+)
+# Load required packages
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(lubridate))
+suppressPackageStartupMessages(library(geosphere))
+bikeshare <- readRDS("bikeshare_data.RDS")
+suppressPackageStartupMessages(library(git2r))
+repo_remote <- remote_url(repository())
+```
+
+---
+subtitle: "[Repository link (do not remove)](`r repo_remote`)"
+---
+
+
+## Exercise 1
+
+i. Two continuous variables in this dataset are start_lat and min_distance.
+
+ii. Two categorical variables in this dataset are rideable_type and member_casual.
+
+iii. Each row represents one individual Capital Bikeshare trip, including its start/end time, locations, bike type, and rider type. 
+
+## Exercise 2
+
+```{r}
+bikeshare <- bikeshare %>%
+  mutate(
+    duration = ended_at - started_at
+  )
+```
+
+
+## Exercise 3
+
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_histogram(aes(x = duration)) +
+  labs(title = "Distribution of Capital Bikeshare Trip Durations",
+x = "Trip duration (seconds)")
+```
+The histogram is strongy right-skewed. Most trips are short, with a long tail of fewer very long rides.
+
+
+## Exercise 4
+
+```{r}
+bikeshare <- bikeshare %>%
+  mutate(
+    duration = as.numeric(ended_at - started_at)
+  )
+
+```
+
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_boxplot(aes(x = duration)) +
+  labs(
+    title = "Box Plot of Capital Bikeshare Trip Durations",
+    x = "Trip duration (seconds)"
+  )
+
+```
+The box plot of the trip shows that Capital Bikeshare rides are strongly right-skewed. The median trip length is relatively short, while the mean is pulled higher by a small number of very long rides, which appear as outlies on the plot. Most rides cluster near the lower end of the duration scale, but there are many extreme values extending far to the right. Compared to the histogram, teh box plot more clearly highlights the presence of outliers and the skewness of the distribution.
+
+
+Box plot code was adapted from
+
+**https://www.google.com/search?q=how+to+create+a+boxplot+with+ggplot+in+r&sca_esv=6db730eca1f1f010&sxsrf=ANbL-n464IMAVVgsN7-nBJ6aD8dQ1SXHMQ%3A1770354367605&ei=v3aFacrVJILR5NoP_sLZoAk&biw=745&bih=745&oq=hwo+to+create+a+boxplot+with+gg&gs_lp=Egxnd3Mtd2l6LXNlcnAiH2h3byB0byBjcmVhdGUgYSBib3hwbG90IHdpdGggZ2cqAggAMgYQABgWGB4yBhAAGBYYHjIGEAAYFhgeMgYQABgWGB4yBhAAGBYYHjILEAAYgAQYhgMYigUyCxAAGIAEGIYDGIoFMgsQABiABBiGAxiKBTIFEAAY7wUyBRAAGO8FSJR1ULkDWKlrcAF4AZABAJgBqgGgAYERqgEEMzAuMbgBAcgBAPgBAZgCIKACrhKoAgrCAgcQIxgnGOoCwgINECMY8AUYJxjJAhjqAsICDRAuGNEDGMcBGCcY6gLCAgoQIxjwBRgnGOoCwgIKECMYgAQYJxiKBcICBBAjGCfCAgoQABiABBhDGIoFwgIOEC4YgAQYsQMY0QMYxwHCAhYQLhiABBixAxjRAxhDGIMBGMcBGIoFwgIIEC4YgAQYsQPCAggQABiABBixA8ICCxAuGIAEGLEDGIMBwgIOEC4YgAQYxwEYjgUYrwHCAgsQABiABBixAxiDAcICBxAAGIAEGArCAgUQLhiABMICBRAAGIAEwgILEC4YgAQYxwEYrwHCAgcQLhiABBgKwgIJEAAYgAQYChgLwgIHECMYsQIYJ8ICChAjGPAFGLECGCfCAgwQLhiABBixAxgKGAvCAhAQABiABBixAxiDARiKBRgKwgIJEC4YgAQYChgLwgIMEAAYgAQYsQMYChgLwgILEAAYgAQYkQIYigXCAgcQIxiwAhgnwgIHEAAYgAQYDcICCRAAGIAEGAoYDcICBhAAGA0YHpgDBuIDBRIBMSBA8QWn00s4MBlLk5IHBDMwLjKgB7D-ArIHBDI5LjK4B6cSwgcGMC4xLjMxyAd4gAgA&sclient=gws-wiz-serp**
+
+
+
+
+## Exercise 5
+
+
+```{r}
+ggplot(bikeshare, aes(x = duration,y = "")) +
+  geom_violin() +
+  xlab("")
+```
+```{r}
+ggplot(bikeshare, aes(y = duration,x = "")) +
+  geom_violin() +
+  labs(title = "Violin Plot of Capital Bikeshare Trip Durations")
+```
+The Violin plot confirms the right-skewed distribution seen in the histogram and box plot, with high density and short durations and a long tail of longer rides. All three visualizations show the same general shape and center.
+
+***ChatGPT was asked to generate an example violin plot code that was modified for this excercise.***
+
+
+## Exercise 6
+
+
+```{r}
+bikeshare <- bikeshare %>%
+  mutate(
+    min_distance = distHaversine(
+      cbind(start_lng, start_lat), 
+      cbind(end_lng, end_lat)
+      )
+  )
+```
+
+
+## Exercise 7
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_histogram(aes(x = min_distance)) +
+  labs(
+    title = "Distribution of Minimum Trip Distance",
+    x = "Minimum distance (meters)"
+  )
+```
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_boxplot(aes(x = min_distance)) +
+  labs(
+    title = "Box Plot of Minimum Trip Distance",
+    x = "Minimum distance (meters)"
+  )
+```
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_violin(aes(x = min_distance, y = "")) +
+  labs(title = "Box Plot of Minimum Trip Distance", x = "Minimum distance (meters)"
+  )
+```
+The distance distribuition is also right-skewed, with many short trips and fewer long-distance rides.
+
+## Exercise 8
+
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_point(aes(x = duration, y = min_distance)) +
+  labs(
+    title = "Minimum Distance vs Trip Duration",
+    x = "Trip duration (seconds)",
+    y = "Minimum distance (meters)"
+  )
+```
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_point(aes(x = duration, y = min_distance), alpha = 0.01) +
+  labs(
+    title = "Minimum Distance vs Trip Duration",
+    x = "Trip duration (seconds)",
+    y = "Minimum distance (meters)"
+  )
+
+```
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_bin2d(aes(x = duration, y = min_distance)) +
+  labs(
+    title = "Minimum Distance vs Trip Duration",
+    x = "Trip duration (seconds)",
+    y = "Minimum distance (meters)"
+  )
+
+```
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_bin2d(aes(x = duration, y = min_distance)) +
+  labs(
+    title = "Log-Scaled Heatmap of Trip Duration vs Distance",
+    x = "Trip duration (seconds)",
+    y = "Minimum distance (meters)"
+  ) +
+  scale_fill_viridis_c(trans = "log")
+
+```
+
+
+## Exercise 9
+
+```{r}
+bikeshare %>%
+  summarize(
+    mean = mean(duration),
+    median = median(duration),
+    sd = sd(duration),
+    min = min(duration),
+    max = max(duration)
+  )
+```
+The mean bike ride is longer than the median bike ride because the distribution is right-skewed and long trips pull the mean upward.
+
+```{r}
+bikeshare %>%
+  group_by(member_casual) %>%
+  summarize(
+    mean = mean(duration),
+    median = median(duration),
+    sd = sd(duration),
+    min = min(duration),
+    max = max(duration)
+  )
+```
+
+The group of bike riders that had the longest average ride length were the casual riders.
+
+Yes. Casual riders often ride foe leisure rather than commuting. 
+
+```{r}
+bikeshare %>%
+  group_by(member_casual) %>%
+  summarize(
+    n = n()
+  )
+```
+Members take more rides overall.
+
+## Exercise 10
+
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_histogram(
+    aes(x = duration, fill = member_casual),
+    bins = 20,
+    alpha = 0.3,
+    position = "identity"
+  ) +
+  labs(
+    title = "Trip Duration by Rider Type",
+    x = "Trip duration (seconds)"
+  )
+```
+Causal riders dominate loger trips, while members dominate short trips. 
+
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_violin(aes(x = duration, y = member_casual)) +
+  labs(
+    title = "Trip Duration by Rider Type",
+    x = "Trip duration (seconds)",
+    y = "Rider type"
+  )
+```
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_bin2d(aes(x = duration, y = min_distance)) +
+  labs(
+    title = "Trip Duration vs Distance by Rider Type",
+    x = "Trip duration (seconds)",
+    y = "Minimum distance (meters)"
+  ) +
+  scale_fill_viridis_c(trans = "log") +
+  facet_wrap(~ member_casual)
+
+```
+Causal riders show more long-duration, short-distance trips than members.
+
+## Exercise 11
+
+```{r}
+bikeshare <- bikeshare %>%
+  mutate(
+    day_of_week = weekdays(as.Date(started_at))
+  )
+
+```
+
+
+```{r}
+bikeshare %>%
+  ggplot() +
+  geom_boxplot(aes(x = day_of_week, y = duration)) +
+  labs(
+    title = "Trip Duration by Day of the Week",
+    x = "Day of the week",
+    y = "Trip duration (seconds)"
+  )
+
+```
+The box plot shows clear differences in trip duration across the days of the week. Weekend days tend to have higher medians and a wider spread in trip duration compared to weekdays, indicating that riders take longer and more variable trips on Saturdays and Sundays. In contrast, weekday rides are generally shorter and more tightly clustered, which is consistent with commuter behavior such as traveling to and from work. The presence of more extreme outliers on weekends also suggests that leisure riders are more likely to take unusually long trips, while weekday riding appears more routine and time-constrained.
+
+## Academic Integrity statement
+
+ChatGPT was used to help complete this assignment in accordance with the AI policies in the syllabus. A full transcript of my entire conversation can be found at https://chat.openai.com/share/12e3c048-3b36-4c98-b191-d00313dea219
+
+
+
+
